@@ -1,0 +1,7 @@
+# Secrets et fichiers générés : ne jamais les mettre dans le dépôt
+.env
+__pycache__/
+.venv/
+node_modules/
+.angular/
+dist/

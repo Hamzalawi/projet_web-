@@ -1,0 +1,151 @@
+<app-page-header title="Mon espace" />
+
+<section class="card profile">
+  <span class="step-icon"><app-icon name="user" [size]="28" /></span>
+  <div>
+    @if (auth.user(); as u) {
+      <p class="profile-name">{{ u.name }}</p>
+      <p>{{ u.email }}</p>
+      <ul class="contact-list">
+        @for (line of profileContact(); track line[0]) {
+          <li>{{ line[0] }} : {{ line[1] }}</li>
+        }
+      </ul>
+    } @else {
+      <p class="profile-name">Chargement du profil…</p>
+    }
+  </div>
+  <button type="button" class="btn btn-secondary" (click)="auth.logout()">Se déconnecter</button>
+</section>
+
+<ul class="stats">
+  <li class="card">
+    <span class="stat-number">{{ myBooks().length }}</span>
+    <span>annonces publiées</span>
+  </li>
+  <li class="card">
+    <span class="stat-number">{{ myRequests().length }}</span>
+    <span>demandes envoyées</span>
+  </li>
+  <li class="card">
+    <span class="stat-number">{{ favorites.count() }}</span>
+    <span>souhaits</span>
+  </li>
+</ul>
+
+@if (loading()) {
+  <app-spinner label="Chargement de votre espace…" />
+} @else if (error()) {
+  <div class="alert alert-erreur" role="alert">
+    <app-icon name="alert" />
+    <div>
+      <p>Impossible de charger vos données. Le backend est-il lancé ?</p>
+      <button type="button" class="btn btn-secondary" (click)="load()">Réessayer</button>
+    </div>
+  </div>
+} @else {
+  <section class="section">
+    <h2>Mes annonces</h2>
+    @if (myBooks().length === 0) {
+      <div class="empty">
+        <app-icon name="book" [size]="40" />
+        <h3>Vous n'avez pas encore publié de livre</h3>
+        <p>Un livre qui ne sert plus peut aider un autre élève.</p>
+        <a class="btn btn-primary" routerLink="/publier">Publier un livre</a>
+      </div>
+    } @else {
+      <ul class="my-list">
+        @for (book of myBooks(); track book.id) {
+          <li class="card my-item">
+            <div class="my-info">
+              <h3 class="card-title">
+                <a [routerLink]="['/livres', book.id]">{{ book.title }}</a>
+              </h3>
+              <p class="my-meta">
+                {{ book.level }} · {{ book.condition }} · <strong>{{ book.price }} DT</strong>
+              </p>
+              <p class="my-meta">
+                <span
+                  class="badge"
+                  [class.badge-vendu]="book.status === 'vendu'"
+                  [class.badge-dispo]="book.status !== 'vendu'"
+                >
+                  {{ book.status === 'vendu' ? 'Vendu' : 'Disponible' }}
+                </span>
+                {{ book.requests_count }}
+                {{ book.requests_count > 1 ? 'demandes reçues' : 'demande reçue' }}
+              </p>
+            </div>
+
+            <div class="my-actions">
+              @if (confirmId() === book.id) {
+                <span class="my-confirm" role="alert">Supprimer cette annonce ?</span>
+                <button
+                  type="button"
+                  class="btn btn-danger"
+                  [disabled]="busyId() === book.id"
+                  (click)="confirmDelete(book)"
+                >
+                  Oui, supprimer
+                </button>
+                <button type="button" class="btn btn-secondary" (click)="cancelDelete()">
+                  Annuler
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  [disabled]="busyId() === book.id"
+                  (click)="toggleSold(book)"
+                >
+                  {{ book.status === 'vendu' ? 'Remettre en vente' : 'Marquer comme vendu' }}
+                </button>
+                <button type="button" class="btn btn-secondary" (click)="askDelete(book.id)">
+                  Supprimer
+                </button>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="section">
+    <h2>Mes demandes</h2>
+    @if (myRequests().length === 0) {
+      <div class="empty">
+        <app-icon name="book" [size]="40" />
+        <h3>Aucune demande envoyée</h3>
+        <p>Les livres que vous avez demandés apparaîtront ici, avec le contact du vendeur.</p>
+        <a class="btn btn-secondary" routerLink="/livres">Voir les livres</a>
+      </div>
+    } @else {
+      <ul class="my-list">
+        @for (request of myRequests(); track request.id) {
+          <li class="card my-item">
+            <div class="my-info">
+              <h3 class="card-title">
+                <a [routerLink]="['/livres', request.book.id]">{{ request.book.title }}</a>
+              </h3>
+              <p class="my-meta">
+                {{ request.book.level }} · <strong>{{ request.book.price }} DT</strong> · vendu par
+                {{ request.book.seller_name }}
+                @if (request.book.status === 'vendu') {
+                  · <span class="badge badge-vendu">Vendu</span>
+                }
+              </p>
+              <ul class="contact-list">
+                @for (line of contactOf(request); track line[0]) {
+                  <li>
+                    {{ line[0] }} : <strong>{{ line[1] }}</strong>
+                  </li>
+                }
+              </ul>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+}

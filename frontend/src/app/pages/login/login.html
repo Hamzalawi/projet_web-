@@ -1,0 +1,132 @@
+<app-page-header
+  [title]="signup() ? 'Créer un compte' : 'Connexion'"
+  [subtitle]="signup() ? 'Rejoignez la communauté Seconde Page.' : 'Content de vous revoir !'"
+/>
+
+<form class="form-card" #f="ngForm" (ngSubmit)="submit(f)">
+  @if (needsLogin) {
+    <p class="alert alert-info" role="status">
+      <app-icon name="alert" />
+      Connectez-vous pour continuer.
+    </p>
+  }
+
+  @if (signup()) {
+    <app-form-field
+      label="Votre nom"
+      [required]="true"
+      [error]="
+        (name.touched || f.submitted) && name.invalid
+          ? 'Indiquez votre nom (2 lettres minimum).'
+          : ''
+      "
+    >
+      <input
+        name="name"
+        #name="ngModel"
+        [(ngModel)]="form.name"
+        required
+        minlength="2"
+        maxlength="60"
+        autocomplete="name"
+      />
+    </app-form-field>
+  }
+
+  <app-form-field
+    label="E-mail"
+    [required]="true"
+    [error]="
+      (email.touched || f.submitted) && email.invalid
+        ? 'Entrez une adresse e-mail valide (ex : nom@exemple.com).'
+        : ''
+    "
+  >
+    <input
+      name="email"
+      #email="ngModel"
+      type="email"
+      [(ngModel)]="form.email"
+      required
+      email
+      autocomplete="email"
+    />
+  </app-form-field>
+
+  <app-form-field
+    label="Mot de passe"
+    [required]="true"
+    [hint]="signup() ? '8 caractères minimum.' : ''"
+    [error]="
+      (password.touched || f.submitted) && password.invalid
+        ? signup()
+          ? 'Le mot de passe doit contenir au moins 8 caractères.'
+          : 'Entrez votre mot de passe.'
+        : ''
+    "
+  >
+    <input
+      name="password"
+      #password="ngModel"
+      type="password"
+      [(ngModel)]="form.password"
+      required
+      [attr.minlength]="signup() ? 8 : null"
+      [attr.autocomplete]="signup() ? 'new-password' : 'current-password'"
+    />
+  </app-form-field>
+
+  @if (signup()) {
+    <fieldset class="contact-group">
+      <legend>Comment les acheteurs peuvent-ils vous joindre ?</legend>
+      <p class="field-hint">
+        Indiquez au moins un moyen de contact. Il n'est visible qu'après la demande d'un livre.
+      </p>
+      <app-form-field label="Téléphone">
+        <input
+          name="phone"
+          [(ngModel)]="form.phone"
+          type="tel"
+          autocomplete="tel"
+          placeholder="+216 …"
+        />
+      </app-form-field>
+      <app-form-field label="Facebook">
+        <input name="facebook" [(ngModel)]="form.facebook" placeholder="facebook.com/…" />
+      </app-form-field>
+      <app-form-field label="Instagram">
+        <input name="instagram" [(ngModel)]="form.instagram" placeholder="instagram.com/…" />
+      </app-form-field>
+      @if (f.submitted && !hasContact()) {
+        <p class="field-error" role="alert">
+          Indiquez au moins un moyen de contact (téléphone, Facebook ou Instagram).
+        </p>
+      }
+    </fieldset>
+  }
+
+  @if (serverError()) {
+    <p class="alert alert-erreur" role="alert">
+      <app-icon name="alert" />
+      {{ serverError() }}
+    </p>
+  }
+
+  <button type="submit" class="btn btn-primary btn-lg" [disabled]="sending()">
+    @if (sending()) {
+      {{ signup() ? 'Création du compte…' : 'Connexion…' }}
+    } @else {
+      {{ signup() ? 'Créer mon compte' : 'Se connecter' }}
+    }
+  </button>
+
+  <p class="switch">
+    @if (signup()) {
+      Vous avez déjà un compte ?
+      <button type="button" class="link-button" (click)="switchMode(false)">Se connecter</button>
+    } @else {
+      Pas encore de compte ?
+      <button type="button" class="link-button" (click)="switchMode(true)">Créer un compte</button>
+    }
+  </p>
+</form>

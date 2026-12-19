@@ -1,0 +1,91 @@
+<header class="site-header" (keydown.escape)="close()">
+  <div class="container nav-bar">
+    <a class="logo" routerLink="/" (click)="close()">
+      <app-icon name="book" [size]="26" />
+      Seconde Page
+    </a>
+
+    <button
+      type="button"
+      class="burger"
+      aria-controls="menu-principal"
+      [attr.aria-expanded]="open()"
+      [attr.aria-label]="open() ? 'Fermer le menu' : 'Ouvrir le menu'"
+      (click)="toggle()"
+    >
+      <app-icon [name]="open() ? 'close' : 'menu'" [size]="26" />
+    </button>
+
+    <nav
+      id="menu-principal"
+      class="menu"
+      [class.open]="open()"
+      aria-label="Navigation principale"
+      (click)="close()"
+    >
+      <ul class="menu-links">
+        <li>
+          <a routerLink="/livres" routerLinkActive="actif" ariaCurrentWhenActive="page">Livres</a>
+        </li>
+        <li>
+          <a routerLink="/lots" routerLinkActive="actif" ariaCurrentWhenActive="page"
+            >Lots par classe</a
+          >
+        </li>
+        <li>
+          <a routerLink="/a-propos" routerLinkActive="actif" ariaCurrentWhenActive="page"
+            >À propos</a
+          >
+        </li>
+        <li>
+          <a routerLink="/contact" routerLinkActive="actif" ariaCurrentWhenActive="page">Contact</a>
+        </li>
+      </ul>
+
+      <div class="menu-actions">
+        <a
+          class="icon-link"
+          routerLink="/souhaits"
+          routerLinkActive="actif"
+          ariaCurrentWhenActive="page"
+          title="Mes souhaits"
+          [attr.aria-label]="'Mes souhaits (' + favorites.count() + ')'"
+        >
+          <app-icon name="heart" [size]="22" />
+          <span class="menu-label">Souhaits</span>
+          @if (favorites.count() > 0) {
+            <span class="count" aria-hidden="true">{{ favorites.count() }}</span>
+          }
+        </a>
+
+        @if (auth.loggedIn()) {
+          <a
+            class="icon-link"
+            routerLink="/mon-espace"
+            routerLinkActive="actif"
+            ariaCurrentWhenActive="page"
+          >
+            <app-icon name="user" [size]="22" />
+            <span>{{ auth.user()?.name ?? 'Mon espace' }}</span>
+          </a>
+          <button type="button" class="icon-link" (click)="auth.logout()">Déconnexion</button>
+        } @else {
+          <a
+            class="icon-link"
+            routerLink="/connexion"
+            routerLinkActive="actif"
+            ariaCurrentWhenActive="page"
+          >
+            <app-icon name="user" [size]="22" />
+            <span>Connexion</span>
+          </a>
+        }
+
+        <a class="btn btn-primary" routerLink="/publier">
+          <app-icon name="plus" [size]="20" />
+          Publier un livre
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,38 @@
+<article class="card book-card">
+  <div class="cover" [style.background]="levelStyle().bg" [style.color]="levelStyle().fg">
+    <app-icon name="book" [size]="36" />
+    <span class="cover-level">{{ book().level }}</span>
+  </div>
+
+  <div class="card-body">
+    <h3 class="card-title">
+      <a class="card-link" [routerLink]="['/livres', book().id]">{{ book().title }}</a>
+    </h3>
+    <p>
+      <span
+        class="badge"
+        [style.background]="conditionStyle().bg"
+        [style.color]="conditionStyle().fg"
+      >
+        {{ book().condition }}
+      </span>
+    </p>
+    @if (book().status === 'vendu') {
+      <p><span class="badge badge-vendu">Vendu</span></p>
+    }
+    <p class="price">{{ book().price }} DT</p>
+  </div>
+
+  <button
+    type="button"
+    class="wish"
+    [attr.aria-pressed]="wished()"
+    [disabled]="busy()"
+    [attr.aria-label]="
+      (wished() ? 'Retirer des souhaits : ' : 'Ajouter aux souhaits : ') + book().title
+    "
+    (click)="toggleWish()"
+  >
+    <app-icon name="heart" [size]="22" [filled]="wished()" />
+  </button>
+</article>

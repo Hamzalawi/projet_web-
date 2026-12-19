@@ -1,0 +1,16 @@
+<div class="field">
+  <label>
+    <span class="field-label">
+      {{ label() }}
+      @if (required()) {
+        <span aria-hidden="true">*</span>
+      }
+    </span>
+    <ng-content />
+  </label>
+  @if (error()) {
+    <p class="field-error" role="alert">{{ error() }}</p>
+  } @else if (hint()) {
+    <p class="field-hint">{{ hint() }}</p>
+  }
+</div>

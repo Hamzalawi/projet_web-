@@ -1,0 +1,18 @@
+<app-page-header title="Mes souhaits" subtitle="Les livres que vous avez mis de côté." />
+
+@if (error()) {
+  <p class="alert alert-erreur" role="alert">
+    <app-icon name="alert" />
+    Impossible de charger les livres. Le backend est-il lancé ?
+  </p>
+} @else {
+  <h2 class="sr-only">Livres de ma liste</h2>
+  <app-book-list
+    [books]="wished()"
+    [loading]="loading()"
+    emptyTitle="Votre liste est vide"
+    emptyText="Touchez le cœur d'un livre pour le retrouver ici."
+  >
+    <a class="btn btn-primary" routerLink="/livres">Voir les livres</a>
+  </app-book-list>
+}

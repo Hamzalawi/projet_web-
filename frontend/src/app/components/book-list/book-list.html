@@ -1,0 +1,29 @@
+@if (loading()) {
+  <p class="sr-only" role="status">Chargement des livres…</p>
+  <div class="grid" aria-hidden="true">
+    @for (i of skeletons; track i) {
+      <div class="card">
+        <div class="skeleton skeleton-cover"></div>
+        <div class="card-body">
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line short"></div>
+        </div>
+      </div>
+    }
+  </div>
+} @else if (books().length === 0) {
+  <div class="empty">
+    <app-icon name="book" [size]="40" />
+    <h3>{{ emptyTitle() }}</h3>
+    @if (emptyText()) {
+      <p>{{ emptyText() }}</p>
+    }
+    <ng-content />
+  </div>
+} @else {
+  <ul class="grid">
+    @for (book of books(); track book.id) {
+      <li><app-book-card [book]="book" /></li>
+    }
+  </ul>
+}

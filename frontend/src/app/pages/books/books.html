@@ -1,0 +1,73 @@
+<app-page-header
+  title="Livres disponibles"
+  subtitle="Trouvez le livre qu'il vous faut, au meilleur prix."
+/>
+
+<div class="filters">
+  <div class="search search-inline" role="search">
+    <label class="sr-only" for="recherche-livres">Rechercher par titre</label>
+    <app-icon name="search" [size]="20" />
+    <input
+      #q
+      id="recherche-livres"
+      type="search"
+      placeholder="Rechercher par titre…"
+      [value]="query()"
+      (input)="query.set(q.value)"
+    />
+  </div>
+
+  <div role="group" aria-label="Filtrer par niveau">
+    <ul class="chips">
+      <li>
+        <button
+          type="button"
+          class="chip"
+          [attr.aria-pressed]="level() === ''"
+          (click)="chooseLevel('')"
+        >
+          Tous
+        </button>
+      </li>
+      @for (l of levels; track l) {
+        <li>
+          <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="level() === l"
+            (click)="chooseLevel(l)"
+          >
+            {{ l }}
+          </button>
+        </li>
+      }
+    </ul>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-erreur" role="alert">
+    <app-icon name="alert" />
+    <div>
+      <p>Impossible de charger les livres. Le backend est-il lancé ?</p>
+      <button type="button" class="btn btn-secondary" (click)="load()">Réessayer</button>
+    </div>
+  </div>
+} @else {
+  @if (!loading()) {
+    <p class="result-count" role="status">
+      {{ visible().length }} {{ visible().length > 1 ? 'livres trouvés' : 'livre trouvé' }}
+    </p>
+  }
+  <h2 class="sr-only">Liste des livres</h2>
+  <app-book-list
+    [books]="visible()"
+    [loading]="loading()"
+    emptyTitle="Aucun livre ne correspond"
+    emptyText="Essayez un autre niveau ou un autre mot, ou publiez le livre que vous cherchez à vendre."
+  >
+    <button type="button" class="btn btn-secondary" (click)="reset()">
+      Réinitialiser les filtres
+    </button>
+  </app-book-list>
+}

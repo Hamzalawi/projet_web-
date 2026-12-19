@@ -1,0 +1,61 @@
+<section class="hero">
+  <h1>Des livres de classe à petit prix</h1>
+  <p class="lead">
+    Achetez les livres de l'année passée, ou donnez une seconde vie à ceux que vous n'utilisez plus.
+  </p>
+
+  <form class="search" role="search" (submit)="search(q.value); $event.preventDefault()">
+    <label class="sr-only" for="recherche-accueil">Rechercher un livre</label>
+    <input #q id="recherche-accueil" type="search" placeholder="Titre, matière, niveau…" />
+    <button type="submit" class="btn btn-primary">
+      <app-icon name="search" [size]="20" />
+      Rechercher
+    </button>
+  </form>
+
+  <p class="hero-levels-label">Ou choisissez un niveau :</p>
+  <ul class="chips">
+    @for (level of levels; track level) {
+      <li>
+        <a class="chip" routerLink="/livres" [queryParams]="{ level: level }">{{ level }}</a>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Derniers livres ajoutés</h2>
+    <a routerLink="/livres" class="link-arrow">
+      Voir tous les livres
+      <app-icon name="arrow-right" [size]="18" />
+    </a>
+  </div>
+
+  @if (error()) {
+    <p class="alert alert-erreur" role="alert">
+      <app-icon name="alert" />
+      Impossible de charger les livres. Le backend est-il lancé ?
+    </p>
+  } @else {
+    <app-book-list
+      [books]="latest()"
+      [loading]="loading()"
+      emptyTitle="Aucun livre pour le moment"
+      emptyText="Soyez le premier à publier un livre."
+    />
+  }
+</section>
+
+<section class="section">
+  <h2>Comment ça marche</h2>
+  <app-steps />
+</section>
+
+<section class="section banner">
+  <div>
+    <h2>Un livre qui dort sur une étagère ?</h2>
+    <p>Publiez-le en une minute et aidez un autre élève à préparer sa rentrée.</p>
+  </div>
+  <a class="btn btn-primary btn-lg" routerLink="/publier">Publier un livre</a>
+</section>

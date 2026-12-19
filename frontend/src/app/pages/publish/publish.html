@@ -1,0 +1,92 @@
+<app-page-header
+  title="Publier un livre"
+  subtitle="Remplissez ce court formulaire : votre annonce sera en ligne tout de suite."
+/>
+
+<form class="form-card" #f="ngForm" (ngSubmit)="submit(f)">
+  <app-form-field
+    label="Titre du livre"
+    [required]="true"
+    [error]="(title.touched || f.submitted) && title.invalid ? 'Indiquez le titre du livre.' : ''"
+  >
+    <input
+      name="title"
+      #title="ngModel"
+      [(ngModel)]="form.title"
+      required
+      placeholder="Ex : Mathématiques 3e année"
+    />
+  </app-form-field>
+
+  <div class="form-row">
+    <app-form-field label="Niveau" [required]="true">
+      <select name="level" [(ngModel)]="form.level">
+        @for (l of levels; track l) {
+          <option [value]="l">{{ l }}</option>
+        }
+      </select>
+    </app-form-field>
+
+    <app-form-field label="État du livre" [required]="true">
+      <select name="condition" [(ngModel)]="form.condition">
+        @for (c of conditions; track c) {
+          <option [value]="c">{{ c }}</option>
+        }
+      </select>
+    </app-form-field>
+  </div>
+
+  <app-form-field
+    label="Prix (DT)"
+    [required]="true"
+    hint="Conseil : demandez entre 30 % et 60 % du prix neuf."
+    [error]="
+      (price.touched || f.submitted) && price.invalid
+        ? 'Entrez un prix en dinars (1 DT minimum).'
+        : ''
+    "
+  >
+    <input
+      name="price"
+      #price="ngModel"
+      type="number"
+      min="1"
+      inputmode="numeric"
+      [(ngModel)]="form.price"
+      required
+    />
+  </app-form-field>
+
+  <app-form-field label="Description" hint="Facultatif : édition, annotations, ce qui est inclus…">
+    <textarea
+      name="description"
+      [(ngModel)]="form.description"
+      rows="3"
+      maxlength="1000"
+    ></textarea>
+  </app-form-field>
+
+  <p class="alert alert-info">
+    <app-icon name="user" />
+    <span>
+      Votre contact est celui de votre compte et reste caché jusqu'à la demande d'un acheteur
+      @if (contactLines().length > 0) {
+        :
+        @for (line of contactLines(); track line[0]; let last = $last) {
+          {{ line[0] }} {{ line[1] }}{{ last ? '' : ' ·' }}
+        }
+      }
+    </span>
+  </p>
+
+  @if (serverError()) {
+    <p class="alert alert-erreur" role="alert">
+      <app-icon name="alert" />
+      {{ serverError() }}
+    </p>
+  }
+
+  <button type="submit" class="btn btn-primary btn-lg" [disabled]="sending()">
+    {{ sending() ? 'Publication…' : 'Publier le livre' }}
+  </button>
+</form>

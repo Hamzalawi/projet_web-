@@ -1,0 +1,34 @@
+<app-page-header
+  title="Lots par classe"
+  subtitle="Les livres d'un même niveau réunis au même endroit, pour préparer toute la rentrée d'un coup."
+/>
+
+@if (error()) {
+  <p class="alert alert-erreur" role="alert">
+    <app-icon name="alert" />
+    Impossible de charger les livres. Le backend est-il lancé ?
+  </p>
+} @else if (loading()) {
+  <app-book-list [books]="[]" [loading]="true" />
+} @else {
+  @for (lot of lots(); track lot.level) {
+    <section class="section">
+      <div class="section-head">
+        <h2>{{ lot.level }}</h2>
+        <p class="lot-total">
+          {{ lot.items.length }} {{ lot.items.length > 1 ? 'livres' : 'livre' }} · total
+          <strong>{{ lot.total }} DT</strong>
+        </p>
+      </div>
+      <app-book-list [books]="lot.items" />
+    </section>
+  } @empty {
+    <app-book-list
+      [books]="[]"
+      emptyTitle="Aucun lot pour le moment"
+      emptyText="Publiez un livre pour créer le premier lot."
+    >
+      <a class="btn btn-primary" routerLink="/publier">Publier un livre</a>
+    </app-book-list>
+  }
+}

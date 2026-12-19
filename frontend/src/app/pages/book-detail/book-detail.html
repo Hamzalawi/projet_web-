@@ -1,0 +1,118 @@
+<nav class="breadcrumb" aria-label="Fil d'Ariane">
+  <ol>
+    <li><a routerLink="/">Accueil</a></li>
+    <li><a routerLink="/livres">Livres</a></li>
+    @if (book(); as b) {
+      <li aria-current="page">{{ b.title }}</li>
+    }
+  </ol>
+</nav>
+
+@if (loading()) {
+  <app-spinner label="Chargement du livre…" />
+} @else if (error()) {
+  <div class="empty">
+    <app-icon name="alert" [size]="40" />
+    <h1>Livre introuvable</h1>
+    <p>Ce livre n'existe pas ou n'est plus disponible.</p>
+    <a class="btn btn-primary" routerLink="/livres">Voir tous les livres</a>
+  </div>
+} @else if (book(); as b) {
+  <div class="detail">
+    <div
+      class="cover cover-large"
+      [style.background]="levelStyle().bg"
+      [style.color]="levelStyle().fg"
+    >
+      <app-icon name="book" [size]="72" />
+      <span class="cover-level">{{ b.level }}</span>
+    </div>
+
+    <div>
+      <h1>{{ b.title }}</h1>
+      <p class="detail-meta">
+        <span class="badge" [style.background]="levelStyle().bg" [style.color]="levelStyle().fg">{{
+          b.level
+        }}</span>
+        <span
+          class="badge"
+          [style.background]="conditionStyle().bg"
+          [style.color]="conditionStyle().fg"
+        >
+          État : {{ b.condition }}
+        </span>
+      </p>
+      <p class="price price-lg">{{ b.price }} DT</p>
+
+      <p class="field-hint">Vendu par {{ b.seller_name }}</p>
+      @if (b.description) {
+        <p class="description">{{ b.description }}</p>
+      }
+
+      @if (contact(); as c) {
+        <div class="alert alert-succes" role="status">
+          <app-icon name="check" />
+          <div>
+            <p>Contact du vendeur :</p>
+            <ul class="contact-list">
+              @for (line of contactLines(); track line[0]) {
+                <li>
+                  {{ line[0] }} : <strong>{{ line[1] }}</strong>
+                </li>
+              }
+            </ul>
+            <p>
+              Conseil : donnez rendez-vous dans un lieu public, comme votre école ou votre
+              université.
+            </p>
+          </div>
+        </div>
+      } @else if (b.is_mine) {
+        <div class="alert alert-info">
+          <app-icon name="user" />
+          <div>
+            <p>C'est votre annonce.</p>
+            <a routerLink="/mon-espace">Gérer mes annonces</a>
+          </div>
+        </div>
+      } @else if (b.status === 'vendu') {
+        <p class="alert alert-info" role="status">
+          <app-icon name="alert" />
+          Ce livre est déjà vendu.
+        </p>
+      } @else {
+        <div class="actions">
+          @if (auth.loggedIn()) {
+            <button
+              type="button"
+              class="btn btn-primary btn-lg"
+              [disabled]="requesting()"
+              (click)="requestBook()"
+            >
+              {{ requesting() ? 'Envoi de la demande…' : 'Demander ce livre' }}
+            </button>
+          } @else {
+            <a
+              class="btn btn-primary btn-lg"
+              routerLink="/connexion"
+              [queryParams]="{ retour: '/livres/' + b.id }"
+            >
+              Se connecter pour demander ce livre
+            </a>
+          }
+          <button
+            type="button"
+            class="btn btn-secondary btn-lg"
+            [attr.aria-pressed]="wished()"
+            [disabled]="wishBusy()"
+            (click)="toggleWish()"
+          >
+            <app-icon name="heart" [filled]="wished()" />
+            {{ wished() ? 'Dans mes souhaits' : 'Ajouter aux souhaits' }}
+          </button>
+        </div>
+        <p class="field-hint">Le contact du vendeur s'affiche juste après votre demande.</p>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,12 @@
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+
+<app-navbar />
+
+<main id="contenu" class="container" tabindex="-1">
+  <router-outlet />
+</main>
+
+@if (ready()) {
+  <app-footer />
+}
+<app-toast />

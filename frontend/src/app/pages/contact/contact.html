@@ -1,0 +1,57 @@
+<app-page-header title="Contact" subtitle="Une question, une suggestion ? Écrivez-nous." />
+
+@if (sent()) {
+  <div class="empty empty-succes" role="status">
+    <app-icon name="check" [size]="56" />
+    <h2>Message envoyé</h2>
+    <p>Merci {{ form.name }}, nous vous répondrons très bientôt.</p>
+    <a class="btn btn-primary" routerLink="/">Retour à l'accueil</a>
+  </div>
+} @else {
+  <form class="form-card" #f="ngForm" (ngSubmit)="submit(f)">
+    <app-form-field
+      label="Votre nom"
+      [required]="true"
+      [error]="(name.touched || f.submitted) && name.invalid ? 'Indiquez votre nom.' : ''"
+    >
+      <input name="name" #name="ngModel" [(ngModel)]="form.name" required autocomplete="name" />
+    </app-form-field>
+
+    <app-form-field
+      label="Votre e-mail"
+      [required]="true"
+      [error]="
+        (email.touched || f.submitted) && email.invalid
+          ? 'Entrez une adresse e-mail valide (ex : nom@exemple.com).'
+          : ''
+      "
+    >
+      <input
+        name="email"
+        #email="ngModel"
+        type="email"
+        [(ngModel)]="form.email"
+        required
+        email
+        autocomplete="email"
+      />
+    </app-form-field>
+
+    <app-form-field
+      label="Votre message"
+      [required]="true"
+      [error]="(message.touched || f.submitted) && message.invalid ? 'Écrivez votre message.' : ''"
+    >
+      <textarea
+        name="message"
+        #message="ngModel"
+        [(ngModel)]="form.message"
+        required
+        rows="5"
+      ></textarea>
+    </app-form-field>
+
+    <button type="submit" class="btn btn-primary btn-lg">Envoyer le message</button>
+    <p class="field-hint">Version de démonstration : le message n'est pas transmis.</p>
+  </form>
+}

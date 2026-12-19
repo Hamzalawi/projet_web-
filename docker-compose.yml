@@ -1,0 +1,23 @@
+# Lance PostgreSQL pour le projet Seconde Page :  docker compose up -d
+# Les données sont conservées dans le volume "pgdata" (même après l'arrêt du conteneur).
+# Pour tout effacer et repartir de zéro :  docker compose down -v
+services:
+  db:
+    image: postgres:16
+    container_name: seconde_page_db
+    environment:
+      POSTGRES_USER: seconde_page
+      POSTGRES_PASSWORD: seconde_page
+      POSTGRES_DB: seconde_page
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U seconde_page -d seconde_page"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
